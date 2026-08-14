@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarbonVerify AI — Mô phỏng kiểm định &amp; tư vấn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#111614;
+    --surface:#1A211D;
+    --surface-2:#222B26;
+    --raised:#2A342E;
+    --rule:#2E3833;
+    --rule-soft:#252E29;
+    --text:#EAE8E0;
+    --text-2:#A9B2AB;
+    --text-3:#6E7872;
+    --bare:#C4703F;
+    --sparse:#E0B355;
+    --moderate:#8FBC63;
+    --dense:#4BA87A;
+    --deep:#2E7D5B;
+    --sans:'Be Vietnam Pro',system-ui,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:var(--sans);font-size:15px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-0.01em}
+  .wrap{max-width:1220px;margin:0 auto;padding:0 32px}
+  @media(max-width:640px){.wrap{padding:0 18px}}
+
+  header{padding:44px 0 0}
+  .mast{display:flex;justify-content:space-between;align-items:flex-end;gap:36px;flex-wrap:wrap}
+  h1{font-size:clamp(30px,4.8vw,54px);font-weight:800;letter-spacing:-0.04em;line-height:1}
+  h1 em{font-style:normal;color:var(--dense)}
+  .tagline{font-size:14px;color:var(--text-2);max-width:350px}
+  .mastright{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .ramp{display:flex;height:6px;margin-top:26px;border-radius:3px;overflow:hidden}
+  .ramp span{flex:1}
+
+  .langtoggle{display:flex;background:var(--surface-2);border:1px solid var(--rule);border-radius:9px;padding:3px;gap:2px;flex-shrink:0}
+  .langtoggle button{background:transparent;border:none;border-radius:6px;padding:7px 13px;font-size:11.5px;font-weight:700;letter-spacing:0.03em;cursor:pointer;color:var(--text-2);font-family:inherit;transition:background .18s,color .18s}
+  .langtoggle button[aria-pressed=true]{background:var(--raised);color:var(--dense)}
+  .langtoggle button:focus-visible{outline:2px solid var(--dense);outline-offset:1px}
+
+  .console{display:grid;grid-template-columns:352px 1fr;gap:26px;margin-top:32px;align-items:start}
+  @media(max-width:920px){.console{grid-template-columns:1fr}}
+
+  .card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:26px}
+
+  .eyebrow{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+  .eyebrow::after{content:"";flex:1;height:1px;background:var(--rule)}
+
+  .field{margin-bottom:22px}
+  .field label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12.5px;color:var(--text-2);margin-bottom:9px;font-weight:500}
+  .val{font-size:13px;font-weight:600;color:var(--text)}
+  input[type=range]{width:100%;-webkit-appearance:none;appearance:none;background:transparent;height:18px;cursor:pointer;display:block}
+  input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--raised);border-radius:2px}
+  input[type=range]::-moz-range-track{height:3px;background:var(--raised);border-radius:2px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;background:var(--dense);border:2.5px solid var(--surface);border-radius:50%;margin-top:-6px}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;background:var(--dense);border:2.5px solid var(--surface);border-radius:50%}
+  input[type=range]:focus-visible{outline:2px solid var(--dense);outline-offset:5px;border-radius:4px}
+
+  .seg{display:flex;background:var(--surface-2);border-radius:9px;padding:3px;gap:3px}
+  .seg button{flex:1;background:transparent;border:none;border-radius:6px;padding:8px 5px;font-size:11.5px;font-weight:500;cursor:pointer;color:var(--text-2);font-family:inherit;transition:background .18s,color .18s}
+  .seg button[aria-pressed=true]{background:var(--raised);color:var(--text);font-weight:600}
+  .seg button:focus-visible{outline:2px solid var(--dense);outline-offset:1px}
+
+  .run{width:100%;margin-top:26px;background:var(--deep);color:#0E1512;border:none;border-radius:10px;padding:15px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .18s}
+  .run:hover:not(:disabled){background:var(--dense)}
+  .run:disabled{background:var(--raised);color:var(--text-3);cursor:default}
+  .run:focus-visible{outline:2px solid var(--dense);outline-offset:3px}
+
+  .step{padding:16px 0;border-top:1px solid var(--rule-soft);opacity:.32;transition:opacity .4s ease}
+  .step:first-child{border-top:none;padding-top:0}
+  .step.on{opacity:1}
+  .step.skip .sout{color:var(--text-3)}
+  .shead{display:flex;align-items:center;gap:13px}
+  .snum{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--bg);background:var(--text-3);width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .step.on .snum{background:var(--dense)}
+  .step.on.skip .snum{background:var(--text-3)}
+  .stitle{font-size:14.5px;font-weight:600;flex:1;letter-spacing:-0.012em}
+  .stag{font-size:10.5px;color:var(--text-3);background:var(--surface-2);padding:3px 9px;border-radius:20px;white-space:nowrap;font-weight:500}
+  .sbody{padding-left:36px;margin-top:8px}
+  .sline{font-size:13.5px;color:var(--text-2);min-height:20px}
+  .sout{font-size:13.5px;font-weight:600;color:var(--dense);margin-top:6px;font-family:var(--mono);letter-spacing:-0.015em}
+  .sfpt{font-size:11.5px;color:var(--text-3);margin-top:5px}
+
+  .gridwrap{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap;margin-top:14px}
+  .ndvi{display:grid;grid-template-columns:repeat(20,1fr);gap:1.5px;width:236px;flex-shrink:0;border-radius:4px;overflow:hidden}
+  .ndvi i{aspect-ratio:1;display:block}
+  .legend{font-size:11px;color:var(--text-3)}
+  .legend div{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+  .legend b{width:10px;height:10px;border-radius:2px;display:block;flex-shrink:0}
+
+  .out{display:none;margin-top:24px}
+  .out.show{display:block}
+
+  .rcard{background:var(--surface);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+  .rhead{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap;padding:26px 28px;background:linear-gradient(180deg,var(--surface-2),var(--surface))}
+  .rtitle{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-3);font-weight:600}
+  .rname{font-size:23px;font-weight:700;letter-spacing:-0.028em;margin-top:5px}
+  .rmeta{font-size:12.5px;color:var(--text-2);margin-top:3px}
+  .gradebox{text-align:center;flex-shrink:0}
+  .grade{font-size:74px;font-weight:800;line-height:0.78;letter-spacing:-0.06em}
+  .gradelabel{font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-3);margin-top:10px;font-weight:600}
+
+  .rbody{padding:26px 28px}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-3);text-align:left;padding:0 0 10px;border-bottom:1px solid var(--rule);font-weight:600}
+  th.r,td.r{text-align:right}
+  td{padding:13px 0;border-bottom:1px solid var(--rule-soft);font-size:13.5px}
+  tr:last-child td{border-bottom:none}
+  .bar{height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden;min-width:80px}
+  .bar span{display:block;height:100%;border-radius:3px;transition:width .6s ease}
+  .lg{font-weight:700;font-size:14px}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:24px}
+  .stat{background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:10px;padding:15px 17px}
+  .stat .k{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-3);font-weight:600}
+  .stat .v{font-size:22px;font-weight:700;letter-spacing:-0.028em;margin-top:6px;font-family:var(--mono)}
+  .stat .n{font-size:11.5px;color:var(--text-3);margin-top:3px}
+
+  .verdict{margin-top:24px;background:var(--surface-2);border-left:3px solid var(--dense);border-radius:0 8px 8px 0;padding:15px 18px;font-size:13.5px;color:var(--text-2)}
+  .disclosure{font-size:11.5px;color:var(--text-3);padding:16px 28px;border-top:1px solid var(--rule-soft);background:var(--surface-2)}
+
+  .adv{margin-top:24px;background:var(--surface);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+  .advhead{padding:26px 28px 0}
+  .advtitle{font-size:20px;font-weight:700;letter-spacing:-0.025em}
+  .advsub{font-size:13.5px;color:var(--text-2);margin-top:6px;max-width:620px}
+  .advbody{padding:22px 28px 26px}
+
+  .diag{display:flex;align-items:center;gap:18px;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:10px;padding:16px 18px;margin-bottom:22px;flex-wrap:wrap}
+  .diagpill{font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;padding:5px 11px;border-radius:20px;flex-shrink:0}
+  .diagtext{font-size:13px;color:var(--text-2);flex:1;min-width:230px}
+
+  .actions{display:grid;gap:12px}
+  .action{display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:center;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:10px;padding:16px 18px}
+  @media(max-width:700px){.action{grid-template-columns:1fr;gap:10px}}
+  .aname{font-size:14px;font-weight:600;letter-spacing:-0.012em}
+  .adesc{font-size:12.5px;color:var(--text-3);margin-top:3px}
+  .acost{font-size:12.5px;font-weight:600;font-family:var(--mono);white-space:nowrap;text-align:right;line-height:1.4}
+  .again{font-size:12.5px;font-weight:600;color:var(--dense);background:rgba(75,168,122,.14);padding:5px 11px;border-radius:20px;white-space:nowrap;font-family:var(--mono)}
+  .fxnote{font-size:11px;color:var(--text-3);margin-top:12px}
+
+  .proj{margin-top:24px;display:grid;grid-template-columns:1fr auto 1fr;gap:22px;align-items:center;background:linear-gradient(135deg,var(--raised),var(--surface-2));border-radius:12px;padding:24px}
+  @media(max-width:640px){.proj{grid-template-columns:1fr;text-align:center}}
+  .projside{text-align:center}
+  .projlabel{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-3);font-weight:600}
+  .projgrade{font-size:50px;font-weight:800;line-height:0.85;letter-spacing:-0.05em;margin-top:8px}
+  .projscore{font-size:12.5px;color:var(--text-3);margin-top:6px;font-family:var(--mono)}
+  .arrow{font-size:26px;color:var(--text-3);text-align:center}
+  .projnote{margin-top:18px;font-size:12.5px;color:var(--text-3);text-align:center}
+
+  footer{padding:34px 0 48px;font-size:11.5px;color:var(--text-3);margin-top:8px;border-top:1px solid var(--rule-soft)}
+
+  /* ── tabs ── */
+  .tabs{display:flex;gap:4px;margin-top:30px;background:var(--surface);border:1px solid var(--rule);border-radius:11px;padding:4px;width:fit-content;max-width:100%;flex-wrap:wrap}
+  .tabs button{background:transparent;border:none;border-radius:8px;padding:10px 18px;font-size:13px;font-weight:500;color:var(--text-2);cursor:pointer;font-family:inherit;transition:background .18s,color .18s;white-space:nowrap}
+  .tabs button[aria-selected=true]{background:var(--raised);color:var(--text);font-weight:600}
+  .tabs button:focus-visible{outline:2px solid var(--dense);outline-offset:2px}
+
+  .view{display:none}
+  .view.active{display:block}
+
+  /* ── animation player ── */
+  .player{margin-top:26px;background:var(--surface);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+  .ptop{padding:22px 28px;border-bottom:1px solid var(--rule-soft);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .pcount{font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-3);font-weight:600}
+  .ptitle{font-size:20px;font-weight:700;letter-spacing:-0.025em;margin-top:5px}
+  .ptag{font-size:11px;color:var(--dense);background:rgba(75,168,122,.14);padding:5px 12px;border-radius:20px;font-weight:600;white-space:nowrap}
+
+  .pflow{display:flex;align-items:center;justify-content:center;gap:14px;padding:24px 28px;background:var(--surface-2);flex-wrap:wrap}
+  .pnode{text-align:center;min-width:130px;max-width:190px}
+  .pnodelabel{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:7px}
+  .pnodeval{font-size:12.5px;color:var(--text-2);line-height:1.4}
+  .pbox{border:1.5px solid var(--dense);border-radius:10px;padding:12px 16px;min-width:130px}
+  .pbox .pnodeval{color:var(--dense);font-weight:600;font-family:var(--mono);font-size:12px}
+  .pdots{display:flex;gap:4px;justify-content:center;margin-bottom:8px}
+  .pdots i{width:7px;height:7px;border-radius:2px;background:var(--raised);display:block;animation:pulse 1.6s ease-in-out infinite}
+  .pdots i:nth-child(2){animation-delay:.2s}
+  .pdots i:nth-child(3){animation-delay:.4s}
+  .pdots i:nth-child(4){animation-delay:.6s}
+  @keyframes pulse{0%,100%{background:var(--raised)}50%{background:var(--dense)}}
+  .parrow{color:var(--text-3);font-size:18px;flex-shrink:0}
+  @media(max-width:700px){.parrow{transform:rotate(90deg)}}
+
+  .pout{padding:22px 28px;border-bottom:1px solid var(--rule-soft)}
+  .poutval{font-size:15px;font-weight:600;color:var(--dense);font-family:var(--mono);letter-spacing:-0.015em}
+  .poutmean{font-size:13px;color:var(--text-2);margin-top:8px;line-height:1.55}
+
+  .pdetail{padding:22px 28px}
+  .pdlabel{font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-3);font-weight:600}
+  .pdtext{font-size:13px;color:var(--text-2);margin:7px 0 18px;line-height:1.6}
+  .pdtext:last-child{margin-bottom:0}
+
+  .pbar{height:2px;background:var(--rule-soft)}
+  .pbar span{display:block;height:100%;background:var(--dense);width:0}
+  .pnav{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 28px;flex-wrap:wrap}
+  .pstepdots{display:flex;gap:6px}
+  .pstepdots button{width:9px;height:9px;border-radius:50%;border:none;background:var(--raised);cursor:pointer;padding:0}
+  .pstepdots button[aria-current=true]{background:var(--dense)}
+  .pstepdots button:focus-visible{outline:2px solid var(--dense);outline-offset:3px}
+  .pctrls{display:flex;gap:8px;align-items:center}
+  .pctrls button{background:var(--surface-2);border:1px solid var(--rule);border-radius:8px;padding:8px 14px;font-size:12px;color:var(--text-2);cursor:pointer;font-family:inherit;font-weight:500;transition:color .15s,border-color .15s,background .15s}
+  .pctrls button:hover{color:var(--text);border-color:var(--text-3)}
+  .pctrls button:focus-visible{outline:2px solid var(--dense);outline-offset:2px}
+
+  /* redesigned seek + play/pause controls */
+  .pseek{width:34px;padding:8px 0;font-size:15px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+  .pseek:active{background:var(--raised)}
+  .pplay{min-width:120px;display:inline-flex;align-items:center;gap:8px;justify-content:center;background:var(--deep);color:#0E1512;border:none;border-radius:8px;padding:9px 16px;font-weight:700;font-size:12.5px}
+  .pplay:hover{background:var(--dense);color:#0E1512;border-color:transparent}
+  .pplay:focus-visible{outline:2px solid var(--dense);outline-offset:2px}
+  .picon{display:inline-flex;align-items:center;justify-content:center;width:11px;flex-shrink:0}
+  .picon-pause i{width:3px;height:11px;background:currentColor;display:inline-block}
+  .picon-pause i+i{margin-left:3px}
+  .picon-play{width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:9px solid currentColor;margin-left:2px}
+
+  /* ── step visuals (kept for potential future use) ── */
+  .pvis{padding:26px 28px;background:var(--surface-2);border-bottom:1px solid var(--rule-soft);display:flex;align-items:center;justify-content:center;min-height:170px}
+  .vis-cap{font-size:10.5px;color:var(--text-3);text-align:center;margin-top:12px;letter-spacing:0.04em}
+
+  .v-docs{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}
+  .v-page{width:34px;height:44px;border-radius:3px;background:var(--raised);position:relative;overflow:hidden}
+  .v-page::before,.v-page::after{content:"";position:absolute;left:6px;right:6px;height:2px;background:var(--text-3);border-radius:1px}
+  .v-page::before{top:11px}
+  .v-page::after{top:18px;right:14px}
+  .v-scan{position:absolute;left:0;right:0;height:3px;background:var(--dense);box-shadow:0 0 8px var(--dense);animation:scan 2.2s ease-in-out infinite}
+  @keyframes scan{0%,100%{top:2px}50%{top:38px}}
+  .v-rows{display:flex;flex-direction:column;gap:5px}
+  .v-row{height:6px;border-radius:2px;background:var(--dense);opacity:.85}
+
+  .v-grid{display:grid;gap:2px}
+  .v-grid i{aspect-ratio:1;border-radius:1.5px;display:block}
+
+  .v-bars{display:flex;align-items:flex-end;gap:14px;height:96px}
+  .v-bar{width:20px;border-radius:3px 3px 0 0;background:var(--dense);position:relative}
+  .v-barlab{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:9.5px;color:var(--dense);font-family:var(--mono);white-space:nowrap}
+  .v-barfoot{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--text-3);white-space:nowrap}
+
+  .v-risks{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+  .v-risk{text-align:center;width:64px}
+  .v-riskbar{height:52px;width:14px;margin:0 auto 7px;background:var(--raised);border-radius:3px;display:flex;align-items:flex-end;overflow:hidden}
+  .v-riskbar span{width:100%;border-radius:3px}
+  .v-risklab{font-size:9.5px;color:var(--text-3)}
+
+  .v-weights{display:flex;flex-direction:column;gap:8px;width:100%;max-width:330px}
+  .v-wrow{display:flex;align-items:center;gap:10px}
+  .v-wname{font-size:11px;color:var(--text-3);width:88px;flex-shrink:0}
+  .v-wbar{flex:1;height:14px;background:var(--raised);border-radius:3px;overflow:hidden}
+  .v-wbar span{display:block;height:100%;border-radius:3px;background:var(--dense)}
+  .v-wpct{font-size:10.5px;color:var(--text-2);font-family:var(--mono);width:32px;text-align:right}
+
+  .v-gap{display:flex;align-items:flex-end;gap:34px;height:100px}
+  .v-gapcol{text-align:center;position:relative}
+  .v-gapbar{width:30px;border-radius:4px 4px 0 0}
+  .v-gaplab{font-size:10px;font-family:var(--mono);margin-bottom:5px}
+  .v-gapfoot{font-size:9.5px;color:var(--text-3);margin-top:6px}
+
+  .v-cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .v-card{background:var(--surface);border:1px solid var(--rule);border-radius:9px;padding:12px 14px;text-align:center;width:104px}
+  .v-cardtitle{font-size:10.5px;color:var(--text-2);line-height:1.3;margin-top:6px}
+  .v-cardcost{font-size:10px;color:var(--dense);font-family:var(--mono);margin-top:4px}
+  .v-dot{width:9px;height:9px;border-radius:50%;background:var(--dense);margin:0 auto}
+
+  .v-plots{display:flex;gap:12px}
+  .v-plot{text-align:center}
+  .v-plotbox{width:40px;height:40px;border-radius:7px}
+  .v-plotlab{font-size:9.5px;color:var(--text-3);margin-top:6px}
+
+  .v-loop{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}
+  .v-loopnum{font-size:30px;font-weight:700;font-family:var(--mono);letter-spacing:-0.03em}
+  .v-looplab{font-size:9.5px;color:var(--text-3);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:5px}
+  .v-loopgrade{font-size:15px;font-weight:700;margin-top:6px}
+
+  .v-shield{display:flex;align-items:center;gap:16px}
+  .v-badge{border:1.5px solid var(--dense);border-radius:9px;padding:10px 16px;text-align:center}
+  .v-badgeval{font-size:19px;font-weight:700;font-family:var(--mono);color:var(--dense)}
+  .v-badgelab{font-size:9.5px;color:var(--text-3);margin-top:3px}
+
+  .intro{margin-top:26px;font-size:14px;color:var(--text-2);max-width:640px;line-height:1.6}
+
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="mast">
+      <div>
+        <h1>Carbon<em>Verify</em><br>Simulator</h1>
+        <p class="tagline" data-i18n="tagline"></p>
+      </div>
+      <div class="mastright">
+        <div class="langtoggle" role="group" aria-label="Ngôn ngữ / Language">
+          <button type="button" data-lang="vi" aria-pressed="true">VI</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+    <div class="ramp" aria-hidden="true">
+      <span style="background:var(--bare)"></span>
+      <span style="background:var(--sparse)"></span>
+      <span style="background:var(--moderate)"></span>
+      <span style="background:var(--dense)"></span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Chế độ xem">
+    <button role="tab" data-view="sim" aria-selected="true" data-i18n="tabSim"></button>
+    <button role="tab" data-view="verify" aria-selected="false" data-i18n="tabVerify"></button>
+    <button role="tab" data-view="advise" aria-selected="false" data-i18n="tabAdvise"></button>
+  </nav>
+
+  <!-- ═══ VIEW: ANIMATION KIỂM ĐỊNH ═══ -->
+  <section class="view" id="v-verify">
+    <p class="intro" data-i18n="introVerify"></p>
+    <div class="player" id="pl-verify"></div>
+  </section>
+
+  <!-- ═══ VIEW: ANIMATION TƯ VẤN ═══ -->
+  <section class="view" id="v-advise">
+    <p class="intro" data-i18n="introAdvise"></p>
+    <div class="player" id="pl-advise"></div>
+  </section>
+
+  <!-- ═══ VIEW: MÔ PHỎNG ═══ -->
+  <div class="view active" id="v-sim">
+  <div class="console">
+    <div>
+      <section class="card">
+        <p class="eyebrow" data-i18n="eyebrowProject"></p>
+
+        <div class="field">
+          <label for="area"><span data-i18n="fArea"></span> <span class="val mono" id="areaV"></span></label>
+          <input type="range" id="area" min="100" max="3000" step="50" value="800">
+        </div>
+        <div class="field">
+          <label for="biomass"><span data-i18n="fBiomass"></span> <span class="val mono" id="biomassV"></span></label>
+          <input type="range" id="biomass" min="10000" max="150000" step="500" value="49100">
+        </div>
+        <div class="field">
+          <label for="canopy"><span data-i18n="fCanopy"></span> <span class="val mono" id="canopyV"></span></label>
+          <input type="range" id="canopy" min="4" max="30" step="1" value="16">
+        </div>
+        <div class="field">
+          <label for="dryness"><span data-i18n="fDryness"></span> <span class="val mono" id="drynessV"></span></label>
+          <input type="range" id="dryness" min="1" max="5" step="1" value="4">
+        </div>
+        <div class="field">
+          <label for="settle"><span data-i18n="fSettle"></span> <span class="val mono" id="settleV"></span></label>
+          <input type="range" id="settle" min="1" max="5" step="1" value="3">
+        </div>
+        <div class="field">
+          <label for="firebreak"><span data-i18n="fFirebreak"></span> <span class="val mono" id="firebreakV"></span></label>
+          <input type="range" id="firebreak" min="0" max="10" step="1" value="2">
+        </div>
+
+        <div class="field">
+          <label data-i18n="fSpecies"></label>
+          <div class="seg" id="species" role="group" aria-label="Loài cây">
+            <button data-v="melaleuca" aria-pressed="true" data-i18n="spMelaleuca"></button>
+            <button data-v="acacia" aria-pressed="false" data-i18n="spAcacia"></button>
+            <button data-v="mangrove" aria-pressed="false" data-i18n="spMangrove"></button>
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="fGedi"></label>
+          <div class="seg" id="gedi" role="group" aria-label="Dữ liệu LiDAR">
+            <button data-v="modeled" aria-pressed="true" data-i18n="gModeled"></button>
+            <button data-v="direct" aria-pressed="false" data-i18n="gDirect"></button>
+          </div>
+        </div>
+
+        <button class="run" id="run" data-i18n="runBtn"></button>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <p class="eyebrow" data-i18n="eyebrowPipeline"></p>
+        <div id="pipeline"></div>
+      </section>
+
+      <div class="out" id="out">
+        <div class="rcard">
+          <div class="rhead">
+            <div>
+              <p class="rtitle" data-i18n="reportTitle"></p>
+              <p class="rname" id="rname" data-i18n="projectName"></p>
+              <p class="rmeta mono" id="rmeta"></p>
+            </div>
+            <div class="gradebox">
+              <p class="grade" id="grade">B</p>
+              <p class="gradelabel" data-i18n="gradeLabel"></p>
+            </div>
+          </div>
+          <div class="rbody">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thCriteria"></th><th class="r" data-i18n="thWeight"></th><th class="r" data-i18n="thScore"></th>
+                  <th style="width:28%"></th><th class="r" data-i18n="thRank"></th>
+                </tr>
+              </thead>
+              <tbody id="critrows"></tbody>
+            </table>
+            <div class="stats" id="stats"></div>
+            <p class="verdict" id="verdict"></p>
+          </div>
+          <p class="disclosure" data-i18n="disclosure"></p>
+        </div>
+
+        <div class="adv">
+          <div class="advhead">
+            <p class="eyebrow" style="margin-bottom:14px" data-i18n="advisoryEyebrow"></p>
+            <h2 class="advtitle" id="advtitle"></h2>
+            <p class="advsub" id="advsub"></p>
+          </div>
+          <div class="advbody">
+            <div class="diag" id="diag"></div>
+            <div class="actions" id="actions"></div>
+            <p class="fxnote" id="fxnote"></p>
+            <div class="proj">
+              <div class="projside">
+                <p class="projlabel" data-i18n="projNow"></p>
+                <p class="projgrade" id="pgNow">B</p>
+                <p class="projscore" id="psNow"></p>
+              </div>
+              <div class="arrow" aria-hidden="true">→</div>
+              <div class="projside">
+                <p class="projlabel" data-i18n="projAfter"></p>
+                <p class="projgrade" id="pgNext">A</p>
+                <p class="projscore" id="psNext"></p>
+              </div>
+            </div>
+            <p class="projnote" id="projnote"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /v-sim -->
+
+  <footer data-i18n="footer"></footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var LANG="vi";
+  var FX=26100; // tỷ giá tham khảo VND/USD, tháng 8/2026 — chỉ mang tính minh họa
+
+  var S={area:800,biomass:49100,canopy:16,dryness:4,settle:3,firebreak:2,species:"melaleuca",gedi:"modeled"};
+  var DRY={vi:["Rất thấp","Thấp","Trung bình","Cao","Rất cao"],en:["Very low","Low","Moderate","High","Very high"]};
+  var SET={vi:["Hẻo lánh","Thấp","Trung bình","Gần dân cư","Sát khu dân cư"],en:["Remote","Low","Moderate","Near settlements","Adjacent to settlements"]};
+  var SPEC={
+    melaleuca:{k:4.0,label:{vi:"Tràm (Melaleuca cajuputi)",en:"Melaleuca (Melaleuca cajuputi)"}},
+    acacia:{k:5.0,label:{vi:"Keo lai (Acacia hybrid)",en:"Hybrid acacia (Acacia hybrid)"}},
+    mangrove:{k:6.2,label:{vi:"Đước (Rhizophora)",en:"Mangrove (Rhizophora)"}}
+  };
+
+  var STR={
+    vi:{
+      tagline:"Kiểm định độc lập tín chỉ carbon rừng bằng vệ tinh — và lộ trình có giá để nâng hạng dự án.",
+      tabSim:"Mô phỏng", tabVerify:"Quy trình kiểm định", tabAdvise:"Lộ trình tư vấn",
+      introVerify:"Sáu bước AI dùng để kiểm chứng một hồ sơ tín chỉ carbon — từ đọc giấy tờ đến ra hạng cuối cùng. Ví dụ minh họa: Rừng tràm Long An, 800 ha.",
+      introAdvise:"Sau khi có hạng, AI chuyển sang vai trò cố vấn — năm bước biến điểm yếu vừa phát hiện thành lộ trình nâng cấp có thể kiểm chứng lại.",
+      eyebrowProject:"Dự án đang kiểm định",
+      fArea:"Diện tích khai báo", fBiomass:"Sinh khối khai báo", fCanopy:"Chiều cao tán trung bình",
+      fDryness:"Mức khô hạn mùa khô", fSettle:"Áp lực dân cư", fFirebreak:"Mật độ băng cản lửa",
+      fSpecies:"Loài cây", fGedi:"Dữ liệu LiDAR đối chứng",
+      spMelaleuca:"Tràm", spAcacia:"Keo lai", spMangrove:"Đước",
+      gModeled:"Qua mô hình", gDirect:"GEDI trực tiếp",
+      runBtn:"Chạy kiểm định", runningBtn:"Đang chạy…",
+      eyebrowPipeline:"Quy trình kiểm định",
+      reportTitle:"Báo cáo xếp hạng độc lập",
+      projectName:"Rừng tràm Long An",
+      gradeLabel:"Hạng tổng thể",
+      thCriteria:"Tiêu chí", thWeight:"Trọng số", thScore:"Điểm", thRank:"Hạng",
+      critPerf:"Hiệu quả thực tế", critAddl:"Additionality", critPerm:"Permanence", critLeak:"Rò rỉ (leakage)",
+      statCredits:"Tín chỉ được xác nhận", statConf:"Độ tin cậy mô hình", statRisk:"Rủi ro cao nhất", statWeak:"Mắt xích yếu nhất",
+      disclosure:"Kết quả mô phỏng từ mô hình trình diễn, không phải phép đo được chứng nhận. Không nhận thù lao từ chủ dự án hoặc bất kỳ tổ chức cấp chứng chỉ nào.",
+      advisoryEyebrow:"Tư vấn nâng hạng",
+      projNow:"Hiện tại", projAfter:"Sau lộ trình",
+      footer:"CarbonVerify AI — bản mẫu sinh viên · FPT AI Read → FPT AI Factory → FPT AI Knowledge Explore → FPT AI Agents",
+      pInput:"Đầu vào", pOutput:"Đầu ra", pMechanism:"Cơ chế", pFptUsed:"AI FPT được dùng",
+      pause:"Tạm dừng", resume:"Phát tiếp",
+      prevStep:"Bước trước", nextStep:"Bước sau",
+      noUpgradeTitle:"Chưa cần nâng cấp",
+      noUpgradeSub:"Mọi tiêu chí đều đã vượt ngưỡng hạng A. Hệ thống tư vấn không tìm thấy hạng mục nào đáng bỏ vốn thêm.",
+      maintainName:"Duy trì thực hành hiện tại",
+      maintainDesc:"Lịch tái kiểm định vẫn giữ nguyên, không đề xuất can thiệp.",
+      advSub:"Hệ thống đối chiếu khoảng cách của dự án với chuẩn thực hành tốt nhất ngành lâm nghiệp, rồi chỉ định giá những can thiệp thực sự làm thay đổi điểm số.",
+      howToReach:"Cách đạt hạng ",
+      projNoteFlat:"Dự phóng giả định lộ trình được triển khai đầy đủ. Ở cấu hình này gần như không còn dư địa cải thiện.",
+      scorePrefix:"điểm ",
+      pointsSuffix:" điểm",
+      free:"Miễn phí (0 ₫)",
+      ndviAria:"Lưới mô phỏng mật độ thực vật",
+      legendDense:"Tán dày", legendModerate:"Trung bình", legendSparse:"Thưa / suy thoái", legendBare:"Không phải rừng"
+    },
+    en:{
+      tagline:"Independent satellite-based verification of forest carbon credits — with a priced roadmap to raise a project's grade.",
+      tabSim:"Simulation", tabVerify:"Verification pipeline", tabAdvise:"Advisory roadmap",
+      introVerify:"Six AI steps used to verify a carbon-credit file — from reading paperwork to the final grade. Example: Long An Melaleuca Forest, 800 ha.",
+      introAdvise:"Once a grade is set, the AI switches to an advisory role — five steps that turn the weaknesses just found into a verifiable upgrade roadmap.",
+      eyebrowProject:"Project under verification",
+      fArea:"Declared area", fBiomass:"Declared biomass", fCanopy:"Average canopy height",
+      fDryness:"Dry-season aridity", fSettle:"Settlement pressure", fFirebreak:"Firebreak density",
+      fSpecies:"Tree species", fGedi:"Reference LiDAR data",
+      spMelaleuca:"Melaleuca", spAcacia:"Hybrid acacia", spMangrove:"Mangrove",
+      gModeled:"Modeled", gDirect:"Direct GEDI",
+      runBtn:"Run verification", runningBtn:"Running…",
+      eyebrowPipeline:"Verification pipeline",
+      reportTitle:"Independent rating report",
+      projectName:"Long An Melaleuca Forest",
+      gradeLabel:"Overall grade",
+      thCriteria:"Criterion", thWeight:"Weight", thScore:"Score", thRank:"Grade",
+      critPerf:"Performance", critAddl:"Additionality", critPerm:"Permanence", critLeak:"Leakage",
+      statCredits:"Confirmed credits", statConf:"Model confidence", statRisk:"Highest risk", statWeak:"Weakest link",
+      disclosure:"Simulated output from a demo model, not a certified measurement. No compensation is received from project owners or any certifying body.",
+      advisoryEyebrow:"Grade-improvement advisory",
+      projNow:"Current", projAfter:"After roadmap",
+      footer:"CarbonVerify AI — student prototype · FPT AI Read → FPT AI Factory → FPT AI Knowledge Explore → FPT AI Agents",
+      pInput:"Input", pOutput:"Output", pMechanism:"Mechanism", pFptUsed:"FPT AI used",
+      pause:"Pause", resume:"Resume",
+      prevStep:"Previous step", nextStep:"Next step",
+      noUpgradeTitle:"No upgrade needed",
+      noUpgradeSub:"Every criterion already clears the grade-A threshold. The advisory system found no category worth further investment.",
+      maintainName:"Maintain current practices",
+      maintainDesc:"The re-verification schedule stays as is — no intervention proposed.",
+      advSub:"The system compares the project's gap against forestry best-practice standards, then prices only the interventions that actually move the score.",
+      howToReach:"How to reach grade ",
+      projNoteFlat:"Projection assumes the roadmap is fully implemented. At this configuration there is almost no room left to improve.",
+      scorePrefix:"score ",
+      pointsSuffix:" pts",
+      free:"Free (0 ₫)",
+      ndviAria:"Simulated vegetation-density grid",
+      legendDense:"Dense canopy", legendModerate:"Moderate", legendSparse:"Sparse / degraded", legendBare:"Not forest"
+    }
+  };
+
+  function T(k){return STR[LANG][k];}
+  function critName(key){return {perf:T("critPerf"),addl:T("critAddl"),perm:T("critPerm"),leak:T("critLeak")}[key];}
+
+  function seeded(s){return function(){s=(s*1664525+1013904223)%4294967296;return s/4294967296;};}
+  function fmt(n){return Math.round(n).toLocaleString(LANG==="en"?"en-US":"vi-VN");}
+  function letter(v){return v>=85?"A":v>=65?"B":v>=45?"C":"D";}
+  function rank(l){return {A:4,B:3,C:2,D:1}[l];}
+  function lcol(v){return v>=85?"var(--dense)":v>=65?"var(--moderate)":v>=45?"var(--sparse)":"var(--bare)";}
+
+  /* cost helper: states rate per hectare, total, and an approximate USD conversion.
+     Amounts are shown as full VND figures (no "thousand" shorthand). */
+  function money(perHaThousand,area){
+    if(!perHaThousand) return T("free");
+    var perHaVND=perHaThousand*1000;
+    var totalVND=perHaVND*area;
+    var usd=Math.round(totalVND/FX).toLocaleString("en-US");
+    return LANG==="en"
+      ? fmt(perHaVND)+" ₫/ha · "+fmt(totalVND)+" ₫ total (~$"+usd+")"
+      : fmt(perHaVND)+" ₫/ha · tổng "+fmt(totalVND)+" ₫ (~"+usd+" USD)";
+  }
+
+  function compute(o){
+    var st=o||S, sp=SPEC[st.species];
+    var pages=Math.round(28+st.area/38), images=Math.round(60+st.area/12);
+    var forestFrac=Math.max(.62,Math.min(.985,.995-st.settle*.035-(st.dryness-3)*.012));
+    var forestHa=Math.round(st.area*forestFrac);
+    var measured=Math.round(forestHa*st.canopy*sp.k);
+    var deltaPct=((measured-st.biomass)/st.biomass)*100;
+    var direct=st.gedi==="direct";
+    var points=direct?0:Math.round(320+st.area/4);
+    var conf=direct?97:Math.max(63,Math.min(93,92-Math.abs(deltaPct)*.35-(st.dryness-2)*1.9));
+    var rmse=direct?1.1:+(2.2+Math.abs(deltaPct)*.11+st.dryness*.35).toFixed(1);
+    var fireProb=Math.min(.86,.13+st.dryness*.115+st.settle*.035);
+    var mitig=Math.min(.55,st.firebreak*.062);
+    var severity=Math.max(.14,Math.min(.82,.34+st.dryness*.055+(st.canopy<10?.09:0))*(1-mitig));
+    var fire=Math.round(fireProb*severity*100);
+    var drought=Math.round(4+st.dryness*4.4);
+    var storm=Math.round(20-st.dryness*1.7);
+    var pests=Math.round(7+(st.canopy>18?5:2));
+    var perf=Math.max(18,Math.min(100,Math.round(100-Math.abs(deltaPct)*2.4)));
+    var addl=Math.max(20,Math.min(100,Math.round(94-st.settle*5.5-(st.canopy<8?14:0))));
+    var perm=Math.max(15,Math.min(100,Math.round(100-fire*1.22)));
+    var leak=Math.max(25,Math.min(100,Math.round(97-st.settle*3.4)));
+    var total=perf*.35+addl*.25+perm*.25+leak*.15;
+    return{sp:sp,pages:pages,images:images,forestHa:forestHa,forestFrac:forestFrac,
+      measured:measured,deltaPct:deltaPct,direct:direct,points:points,
+      matched:Math.round(points*conf/100),conf:Math.round(conf),rmse:rmse,
+      fire:fire,drought:drought,storm:storm,pests:pests,
+      perf:perf,addl:addl,perm:perm,leak:leak,total:total,
+      credits:Math.min(measured,st.biomass)};
+  }
+
+  function steps(R){
+    var d=R.deltaPct;
+    if(LANG==="en"){
+      var dirEn=d>=0?"higher":"lower";
+      return[
+        {n:"1",t:"Load project file",tag:"OCR + NLP",
+         line:"Read "+R.pages+" pages of scanned records and pull "+R.images+" satellite images spanning ten years.",
+         out:"Dataset built — declared figures placed side by side with satellite imagery",fpt:"FPT AI Read"},
+        {n:"2",t:"Classify forest cover",tag:"U-Net segmentation",
+         line:"Score vegetation greenness for every 10-meter cell, then delineate what actually qualifies as forest.",
+         out:fmt(R.forestHa)+" / "+fmt(S.area)+" ha confirmed as forest ("+Math.round(R.forestFrac*100)+"%)",
+         fpt:"FPT AI Factory — GPU infrastructure",grid:true},
+        {n:"3",t:"Estimate accumulated carbon",tag:"Biometric equation",
+         line:"Convert the "+S.canopy+" m canopy height into carbon mass, calibrated specifically for "+R.sp.label[LANG]+".",
+         out:fmt(R.measured)+" t CO₂ measured — "+dirEn+" by "+Math.abs(d).toFixed(1)+"% than the declared "+fmt(S.biomass)+" t",
+         fpt:"FPT AI Factory + FPT Data Suite"},
+        {n:"4",t:R.direct?"Direct LiDAR available — model check skipped":"Check the model against known answers",
+         tag:R.direct?"Skipped":"RMSE error",
+         line:R.direct?"The site falls within GEDI's laser-scan coverage, so carbon is measured directly instead of inferred. No model is left to validate."
+                      :"Compare predictions against "+fmt(R.points)+" reference points with existing measurements.",
+         out:R.direct?"Measured directly on-site — 97% confidence, no model error introduced"
+                     :fmt(R.matched)+" / "+fmt(R.points)+" points match — "+R.conf+"% confidence, RMSE "+R.rmse+" t/ha",
+         fpt:R.direct?"NASA GEDI — direct reading":"FPT AI Agents — matching with guardrails",skip:R.direct},
+        {n:"5",t:"Reversal risk model",tag:"Gradient boosting",
+         line:"Learn from twenty years of fire, storm, pest, and drought data in the region, then apply it to this site.",
+         out:"Fire "+R.fire+"% · drought "+R.drought+"% · storm "+R.storm+"% · pests "+R.pests+"%",
+         fpt:"FPT AI Factory + FPT AI Agents"},
+        {n:"6",t:"Combine into a single grade",tag:"Weighted scoring",
+         line:"Actual performance and permanence carry the highest weight — history shows these break first.",
+         out:"Combined score "+R.total.toFixed(1)+" → grade "+letter(R.total),
+         fpt:"FPT AI Agents — delivers the result conversationally"}
+      ];
+    }
+    var dirVi=d>=0?"cao hơn":"thấp hơn";
+    return[
+      {n:"1",t:"Nạp hồ sơ dự án",tag:"OCR + NLP",
+       line:"Đọc "+R.pages+" trang hồ sơ scan và tải "+R.images+" ảnh vệ tinh trải dài mười năm.",
+       out:"Đã dựng bộ dữ liệu — lời khai và ảnh vệ tinh đặt cạnh nhau",fpt:"FPT AI Read"},
+      {n:"2",t:"Phân loại độ che phủ rừng",tag:"Phân đoạn U-Net",
+       line:"Chấm độ xanh thực vật từng ô 10 mét, rồi khoanh vùng đâu thực sự đạt chuẩn rừng.",
+       out:fmt(R.forestHa)+" / "+fmt(S.area)+" ha xác nhận là rừng ("+Math.round(R.forestFrac*100)+"%)",
+       fpt:"FPT AI Factory — hạ tầng GPU",grid:true},
+      {n:"3",t:"Ước tính carbon tích lũy",tag:"Phương trình sinh trắc",
+       line:"Quy đổi chiều cao tán "+S.canopy+" m thành khối lượng carbon, hiệu chỉnh riêng cho "+R.sp.label[LANG]+".",
+       out:fmt(R.measured)+" tấn CO₂ đo được — "+dirVi+" "+Math.abs(d).toFixed(1)+"% so với khai báo "+fmt(S.biomass)+" tấn",
+       fpt:"FPT AI Factory + FPT Data Suite"},
+      {n:"4",t:R.direct?"Có LiDAR trực tiếp — bỏ qua bước mô hình":"Kiểm tra mô hình với đáp án đã biết",
+       tag:R.direct?"Bỏ qua":"Sai số RMSE",
+       line:R.direct?"Khu đất nằm trong vùng quét laser của GEDI nên carbon được đo trực tiếp thay vì suy đoán. Không còn mô hình nào cần kiểm định."
+                    :"Đối chiếu dự đoán với "+fmt(R.points)+" điểm tham chiếu đã có số đo sẵn.",
+       out:R.direct?"Đo trực tiếp tại chỗ — độ tin cậy 97%, không phát sinh sai số mô hình"
+                   :fmt(R.matched)+" / "+fmt(R.points)+" điểm khớp — tin cậy "+R.conf+"%, RMSE "+R.rmse+" tấn/ha",
+       fpt:R.direct?"NASA GEDI — đọc trực tiếp":"FPT AI Agents — đối chiếu có guardrails",skip:R.direct},
+      {n:"5",t:"Mô hình rủi ro đảo ngược",tag:"Gradient boosting",
+       line:"Học từ hai mươi năm dữ liệu cháy, bão, sâu bệnh và hạn hán trong vùng, rồi áp vào khu đất này.",
+       out:"Cháy "+R.fire+"% · hạn hán "+R.drought+"% · bão "+R.storm+"% · sâu bệnh "+R.pests+"%",
+       fpt:"FPT AI Factory + FPT AI Agents"},
+      {n:"6",t:"Tổng hợp thành một hạng",tag:"Chấm điểm có trọng số",
+       line:"Hiệu quả thực tế và permanence có trọng số cao nhất — lịch sử cho thấy đây là hai thứ hỏng trước tiên.",
+       out:"Điểm tổng hợp "+R.total.toFixed(1)+" → hạng "+letter(R.total),
+       fpt:"FPT AI Agents — trả kết quả bằng hội thoại"}
+    ];
+  }
+
+  function ndviGrid(frac,seed){
+    var rnd=seeded(seed),out="";
+    for(var i=0;i<400;i++){
+      var r=rnd(),c;
+      if(r<frac*.72)c="var(--dense)";
+      else if(r<frac)c="var(--moderate)";
+      else if(r<frac+(1-frac)*.55)c="var(--sparse)";
+      else c="var(--bare)";
+      out+='<i style="background:'+c+'"></i>';
+    }
+    return out;
+  }
+
+  var pipeEl=document.getElementById("pipeline"),outEl=document.getElementById("out"),running=false;
+
+  function paintPipeline(R,upTo){
+    pipeEl.innerHTML=steps(R).map(function(s,i){
+      var on=i<upTo;
+      return '<div class="step'+(on?" on":"")+(on&&s.skip?" skip":"")+'">'
+        +'<div class="shead"><span class="snum">'+s.n+'</span><span class="stitle">'+s.t+'</span><span class="stag">'+s.tag+'</span></div>'
+        +'<div class="sbody"><p class="sline">'+(on?s.line:"")+'</p>'
+        +(on?'<p class="sout">'+s.out+'</p><p class="sfpt">'+s.fpt+'</p>':"")
+        +(on&&s.grid?gridBlock(R):"")+'</div></div>';
+    }).join("");
+  }
+
+  function gridBlock(R){
+    return '<div class="gridwrap"><div class="ndvi" role="img" aria-label="'+T("ndviAria")+'">'
+      +ndviGrid(R.forestFrac,Math.round(S.area*7+S.settle*131+S.canopy*17))
+      +'</div><div class="legend">'
+      +'<div><b style="background:var(--dense)"></b>'+T("legendDense")+'</div>'
+      +'<div><b style="background:var(--moderate)"></b>'+T("legendModerate")+'</div>'
+      +'<div><b style="background:var(--sparse)"></b>'+T("legendSparse")+'</div>'
+      +'<div><b style="background:var(--bare)"></b>'+T("legendBare")+'</div></div></div>';
+  }
+
+  function paintReport(R){
+    document.getElementById("rmeta").textContent=(LANG==="en"?"VCS-2847 · simulated · ":"VCS-2847 · mô phỏng · ")+fmt(S.area)+" ha · "+R.sp.label[LANG];
+    var g=letter(R.total),gEl=document.getElementById("grade");
+    gEl.textContent=g;gEl.style.color=lcol(R.total);
+
+    var crit=[
+      {n:critName("perf"),w:"35%",v:R.perf,key:"perf"},
+      {n:critName("addl"),w:"25%",v:R.addl,key:"addl"},
+      {n:critName("perm"),w:"25%",v:R.perm,key:"perm"},
+      {n:critName("leak"),w:"15%",v:R.leak,key:"leak"}
+    ];
+    document.getElementById("critrows").innerHTML=crit.map(function(c){
+      return '<tr><td>'+c.n+'</td><td class="r mono">'+c.w+'</td><td class="r mono">'+c.v+'</td>'
+        +'<td><div class="bar"><span style="width:'+c.v+'%;background:'+lcol(c.v)+'"></span></div></td>'
+        +'<td class="r lg" style="color:'+lcol(c.v)+'">'+letter(c.v)+'</td></tr>';
+    }).join("");
+
+    var weakest=crit.slice().sort(function(a,b){return a.v-b.v})[0];
+    document.getElementById("stats").innerHTML=
+      stat(T("statCredits"),fmt(R.credits)+" t",LANG==="en"?"lower of measured vs. declared":"lấy số thấp hơn giữa đo và khai")
+     +stat(T("statConf"),R.conf+"%",R.direct?(LANG==="en"?"direct LiDAR measurement":"đo LiDAR trực tiếp"):(LANG==="en"?"checked against "+fmt(R.points)+" points":"kiểm trên "+fmt(R.points)+" điểm"))
+     +stat(T("statRisk"),(LANG==="en"?"Fire ":"Cháy ")+R.fire+"%",(LANG==="en"?"dry season level: ":"mùa khô mức ")+DRY[LANG][S.dryness-1].toLowerCase())
+     +stat(T("statWeak"),weakest.n,(LANG==="en"?"grade ":"hạng ")+letter(weakest.v));
+
+    document.getElementById("verdict").textContent=verdictText(g,weakest,R);
+
+    paintAdvisory(R,crit,weakest);
+    outEl.classList.add("show");
+  }
+
+  function stat(k,v,n){
+    return '<div class="stat"><p class="k">'+k+'</p><p class="v">'+v+'</p><p class="n">'+n+'</p></div>';
+  }
+
+  function verdictText(g,weakest,R){
+    var wname=critName(weakest.key).toLowerCase();
+    if(LANG==="en"){
+      if(g==="A")return "The declaration holds up against independent measurement, and reversal risk is under control. Eligible to issue as declared.";
+      if(g==="B")return "Broadly credible, but "+wname+" is the weak point — buyers should price this in before committing to large volumes.";
+      if(g==="C")return "A significant discrepancy was found. "+(R.deltaPct<-1?"The declared biomass exceeds what satellite measurement confirms. ":"")+"Issuance volume should be reduced or paused pending clarification.";
+      return "The declaration is far off from measurement. Not eligible for issuance without a full re-survey.";
+    }
+    if(g==="A")return "Lời khai trụ vững trước phép đo độc lập và rủi ro đảo ngược trong tầm kiểm soát. Đủ điều kiện phát hành như khai báo.";
+    if(g==="B")return "Nhìn chung đáng tin, nhưng "+wname+" là điểm yếu — bên mua nên tính vào giá trước khi cam kết khối lượng lớn.";
+    if(g==="C")return "Phát hiện sai lệch đáng kể. "+(R.deltaPct<-1?"Sinh khối khai báo vượt quá mức vệ tinh xác nhận được. ":"")+"Nên giảm lượng phát hành hoặc tạm dừng chờ giải trình.";
+    return "Lời khai lệch xa so với phép đo. Không đủ điều kiện phát hành nếu chưa khảo sát lại toàn bộ.";
+  }
+
+  /* ══════════ ADVISORY: diagnose → build a roadmap that actually crosses a grade boundary ══════════ */
+  function paintAdvisory(R,crit,weakest){
+    var next=JSON.parse(JSON.stringify(S));
+    // "lever" = which fixes the diagnosis originally flags as relevant.
+    var lever={firebreak:false,sensor:false,water:false,gedi:false,biomass:false,buffer:false,replant:false};
+
+    if(R.perm<85 && S.firebreak<8){
+      next.firebreak=Math.min(10,S.firebreak+4);
+      lever.firebreak=true;
+      lever.sensor=true;
+    }
+    if(R.perm<70){ lever.water=true; }
+    if(R.perf<80){
+      if(!R.direct){ next.gedi="direct"; lever.gedi=true; }
+      // a large mismatch matters whether the declared figure is too
+      // high OR too low — not only when it's an over-claim.
+      if(Math.abs(R.deltaPct)>4){ next.biomass=Math.round(compute(next).measured*1.01); lever.biomass=true; }
+    }
+    if(R.addl<75 || R.leak<80){ next.settle=Math.max(1,S.settle-1); lever.buffer=true; }
+    if(S.canopy<10){ next.canopy=S.canopy+3; lever.replant=true; }
+
+    var N=compute(next);
+    var targetRank=rank(letter(R.total));
+
+    // Safety net: if the diagnosed fixes don't actually cross into a
+    // better letter grade yet, keep strengthening one lever at a time —
+    // first the ones the diagnosis flagged, then (if still short) every
+    // remaining lever with headroom — until the grade truly moves up or
+    // every lever is maxed out. Grades are compared by rank, not as raw
+    // "A"/"B"/"C" strings (string order doesn't match grade order).
+    var order=["firebreak","buffer","replant","biomass","gedi"];
+    var oi=0,guard=0,stage=0,cycleMoved=false;
+    while(rank(letter(N.total))<=targetRank && guard<300){
+      var key=order[oi%order.length],wide=stage>0,moved=false;
+      if(key==="firebreak" && (lever.firebreak||wide) && next.firebreak<10){
+        next.firebreak=Math.min(10,next.firebreak+1);moved=true;
+      }else if(key==="buffer" && (lever.buffer||wide) && next.settle>1){
+        next.settle-=1;moved=true;
+      }else if(key==="replant" && (lever.replant||wide) && next.canopy<30){
+        next.canopy+=1;moved=true;
+      }else if(key==="biomass" && (lever.gedi||lever.biomass||wide)){
+        var mm=compute(next).measured,tgt=Math.round(mm*1.01);
+        if(next.biomass!==tgt){next.biomass=tgt;moved=true;}
+      }else if(key==="gedi" && !R.direct && wide && next.gedi!=="direct"){
+        next.gedi="direct";moved=true;
+      }
+      if(moved){N=compute(next);cycleMoved=true;}
+      oi++;guard++;
+      if(oi%order.length===0){
+        if(!cycleMoved){
+          if(stage===0)stage=1; else break;
+        }
+        cycleMoved=false;
+      }
+    }
+
+    // Build the final action list from what actually changed versus the
+    // declared inputs — not from the initial diagnosis — so the roadmap,
+    // its costs, and the projected grade always agree with each other.
+    var touched={
+      firebreak:next.firebreak!==S.firebreak,
+      water:lever.water,
+      gedi:next.gedi!==S.gedi,
+      biomass:next.biomass!==S.biomass,
+      buffer:next.settle!==S.settle,
+      replant:next.canopy!==S.canopy
+    };
+    touched.sensor=touched.firebreak;
+
+    var acts=[];
+    if(touched.firebreak){
+      var addFb=next.firebreak-S.firebreak;
+      acts.push({
+        name:LANG==="en"?("Extend firebreaks to "+next.firebreak+" m/ha"):("Mở rộng băng cản lửa lên "+next.firebreak+" m/ha"),
+        desc:LANG==="en"
+          ?("Current level of "+S.firebreak+" m/ha is below the "+(S.dryness>=4?"8":"6")+" m/ha benchmark for this dry-prone area.")
+          :("Mức hiện tại "+S.firebreak+" m/ha thấp hơn chuẩn "+(S.dryness>=4?"8":"6")+" m/ha cho vùng khô hạn này."),
+        perHa:addFb*85});
+    }
+    if(touched.sensor){
+      acts.push({
+        name:LANG==="en"?"Early fire-detection sensors":"Cảm biến phát hiện cháy sớm",
+        desc:LANG==="en"
+          ?("Satellite-linked heat sensors placed along the boundary "+(S.settle>=4?"next to settlements":"on the windward side")+", shortening response time.")
+          :("Cảm biến nhiệt kết nối vệ tinh đặt ở ranh giới "+(S.settle>=4?"giáp khu dân cư":"đầu hướng gió")+", rút ngắn thời gian ứng phó."),
+        perHa:425});
+    }
+    if(touched.water){
+      acts.push({
+        name:LANG==="en"?"Dry-season water reservoirs":"Hồ trữ nước mùa khô",
+        desc:LANG==="en"
+          ?("Two reservoirs sized for "+DRY[LANG][S.dryness-1].toLowerCase()+" aridity conditions, supplying firefighting crews.")
+          :("Hai hồ chứa quy mô phù hợp điều kiện khô hạn mức "+DRY[LANG][S.dryness-1].toLowerCase()+", cấp nước cho tổ chữa cháy."),
+        perHa:200});
+    }
+    if(touched.gedi){
+      acts.push({
+        name:LANG==="en"?"Commission a direct LiDAR survey":"Đặt khảo sát LiDAR trực tiếp",
+        desc:LANG==="en"
+          ?"Removes the modeling step entirely — carbon is measured on-site instead of inferred from satellite imagery."
+          :"Loại bỏ hoàn toàn bước mô hình — carbon được đo tại chỗ thay vì suy ra từ ảnh vệ tinh.",
+        perHa:550});
+    }
+    if(touched.biomass){
+      acts.push({
+        name:LANG==="en"?"Restate the biomass declaration":"Khai báo lại sinh khối",
+        desc:LANG==="en"
+          ?("The declared figure differs from the measurement by "+Math.abs(R.deltaPct).toFixed(0)+"%. Filing a correction closes the gap at no capital cost.")
+          :("Con số khai báo lệch với phép đo "+Math.abs(R.deltaPct).toFixed(0)+"%. Nộp bản đính chính khép được khoảng cách mà không tốn vốn đầu tư."),
+        perHa:0});
+    }
+    if(touched.buffer){
+      acts.push({
+        name:LANG==="en"?"Community buffer-zone agreement":"Thỏa thuận vùng đệm với cộng đồng",
+        desc:LANG==="en"
+          ?"Land-use commitments with neighboring households, reducing encroachment pressure and displaced deforestation."
+          :"Cam kết sử dụng đất với các hộ dân lân cận, giảm áp lực xâm lấn và dịch chuyển phá rừng sang vùng khác.",
+        perHa:275});
+    }
+    if(touched.replant){
+      acts.push({
+        name:LANG==="en"?"Replanting and thinning":"Trồng dặm và tỉa thưa",
+        desc:LANG==="en"
+          ?"Speeds up canopy growth on the slowest-growing plots, raising measured stock at the next survey."
+          :"Đẩy nhanh phát triển tán ở các lô chậm nhất, tăng trữ lượng đo được ở kỳ khảo sát tới.",
+        perHa:650});
+    }
+
+    var pill=lcol(weakest.v);
+    document.getElementById("diag").innerHTML=
+      '<span class="diagpill" style="background:'+pill+'26;color:'+pill+'">'+critName(weakest.key)+' · '+letter(weakest.v)+'</span>'
+      +'<span class="diagtext">'+diagText(weakest,R)+'</span>';
+
+    if(!acts.length){
+      document.getElementById("advtitle").textContent=T("noUpgradeTitle");
+      document.getElementById("advsub").textContent=T("noUpgradeSub");
+      document.getElementById("actions").innerHTML='<div class="action"><div><p class="aname">'+T("maintainName")+'</p><p class="adesc">'+T("maintainDesc")+'</p></div><p class="acost">0 ₫</p><span class="again">—</span></div>';
+    }else{
+      document.getElementById("advtitle").textContent=T("howToReach")+letter(N.total);
+      document.getElementById("advsub").textContent=T("advSub");
+      var per=(N.total-R.total)/acts.length;
+      document.getElementById("actions").innerHTML=acts.map(function(a){
+        return '<div class="action"><div><p class="aname">'+a.name+'</p><p class="adesc">'+a.desc+'</p></div>'
+          +'<p class="acost">'+money(a.perHa,S.area)+'</p><span class="again">+'+per.toFixed(1)+T("pointsSuffix")+'</span></div>';
+      }).join("");
+    }
+    document.getElementById("fxnote").textContent=(LANG==="en"
+      ?("Costs shown as ₫/ha and total; USD conversion is approximate at a reference rate of ~"+fmt(FX)+" ₫/USD.")
+      :("Chi phí hiển thị theo ₫/ha và tổng; quy đổi USD chỉ mang tính tham khảo theo tỷ giá ~"+fmt(FX)+" ₫/USD."));
+
+    document.getElementById("pgNow").textContent=letter(R.total);
+    document.getElementById("pgNow").style.color=lcol(R.total);
+    document.getElementById("psNow").textContent=T("scorePrefix")+R.total.toFixed(1);
+    document.getElementById("pgNext").textContent=letter(N.total);
+    document.getElementById("pgNext").style.color=lcol(N.total);
+    document.getElementById("psNext").textContent=T("scorePrefix")+N.total.toFixed(1);
+
+    document.getElementById("projnote").textContent=(!acts.length || rank(letter(N.total))<=targetRank)
+      ? T("projNoteFlat")
+      : (LANG==="en"
+          ? "Projection assumes the roadmap is fully implemented, then re-verified through the same pipeline — fire risk would fall from "+R.fire+"% to "+N.fire+"%."
+          : "Dự phóng giả định triển khai đầy đủ rồi tái kiểm định qua chính quy trình trên — rủi ro cháy sẽ giảm từ "+R.fire+"% xuống "+N.fire+"%.");
+  }
+
+  function diagText(w,R){
+    if(LANG==="en"){
+      switch(w.key){
+        case "perm": return "Reversal risk is what's holding this project back. Fire risk stands at "+R.fire+"% under "+DRY[LANG][S.dryness-1].toLowerCase()+" dry-season conditions, and firebreak density is thinner than the benchmark for this climate zone.";
+        case "perf": return "Measured carbon is "+(R.deltaPct<0?"lower":"higher")+" than the declared figure by "+Math.abs(R.deltaPct).toFixed(1)+"%. Until this gap closes, issuance stays capped at what the satellite measurement confirms.";
+        case "addl": return "Nearby settlement pressure undermines the argument that this forest would be lost without the project — the core test of additionality.";
+        default: return "Deforestation pressure risks shifting to neighboring land rather than disappearing, reducing the project's net climate benefit.";
+      }
+    }
+    switch(w.key){
+      case "perm": return "Rủi ro đảo ngược là thứ kìm hãm dự án này. Rủi ro cháy ở mức "+R.fire+"% trong điều kiện mùa khô "+DRY[LANG][S.dryness-1].toLowerCase()+", và mật độ băng cản lửa mỏng hơn chuẩn cho vùng khí hậu này.";
+      case "perf": return "Carbon đo được "+(R.deltaPct<0?"thấp hơn":"cao hơn")+" con số khai báo "+Math.abs(R.deltaPct).toFixed(1)+"%. Khoảng cách này chưa khép lại thì lượng phát hành vẫn bị giới hạn ở mức vệ tinh xác nhận được.";
+      case "addl": return "Áp lực dân cư xung quanh làm suy yếu lập luận rằng khu rừng này sẽ mất đi nếu không có dự án — đó là phép thử cốt lõi của tính bổ sung.";
+      default: return "Áp lực phá rừng có nguy cơ dịch chuyển sang đất lân cận thay vì biến mất, làm giảm lợi ích khí hậu ròng của dự án.";
+    }
+  }
+
+  function run(){
+    if(running)return;
+    running=true;
+    var btn=document.getElementById("run");
+    btn.disabled=true;btn.textContent=T("runningBtn");
+    outEl.classList.remove("show");
+    var R=compute(),i=0;
+    paintPipeline(R,0);
+    var iv=setInterval(function(){
+      i++;paintPipeline(R,i);
+      if(i>=6){clearInterval(iv);paintReport(R);btn.disabled=false;btn.textContent=T("runBtn");running=false;}
+    },600);
+  }
+
+  var updaters=[];
+  function bindRange(id,key,f){
+    var el=document.getElementById(id),o=document.getElementById(id+"V");
+    function u(){S[key]=+el.value;o.textContent=f(S[key]);if(!running)paintPipeline(compute(),0);}
+    el.addEventListener("input",u);u();
+    updaters.push(u);
+  }
+  function bindSeg(id,key){
+    var el=document.getElementById(id);
+    el.addEventListener("click",function(e){
+      var b=e.target.closest("button");if(!b)return;
+      [].forEach.call(el.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+      S[key]=b.dataset.v;if(!running)paintPipeline(compute(),0);
+    });
+  }
+
+  bindRange("area","area",function(v){return fmt(v)+" ha"});
+  bindRange("biomass","biomass",function(v){return fmt(v)+" t"});
+  bindRange("canopy","canopy",function(v){return v+" m"});
+  bindRange("dryness","dryness",function(v){return DRY[LANG][v-1]});
+  bindRange("settle","settle",function(v){return SET[LANG][v-1]});
+  bindRange("firebreak","firebreak",function(v){return v+" m/ha"});
+  bindSeg("species","species");
+  bindSeg("gedi","gedi");
+  document.getElementById("run").addEventListener("click",run);
+  paintPipeline(compute(),0);
+
+  /* ══════════ TAB SWITCHING ══════════ */
+  var tabBar=document.querySelector(".tabs");
+  tabBar.addEventListener("click",function(e){
+    var b=e.target.closest("button[data-view]");if(!b)return;
+    [].forEach.call(tabBar.querySelectorAll("button"),function(x){
+      x.setAttribute("aria-selected",x===b?"true":"false");
+    });
+    ["sim","verify","advise"].forEach(function(v){
+      document.getElementById("v-"+v).classList.toggle("active",v===b.dataset.view);
+    });
+    if(b.dataset.view==="verify")PV.start(); else PV.stop();
+    if(b.dataset.view==="advise")PA.start(); else PA.stop();
+  });
+
+  /* ══════════ ANIMATION PLAYER ══════════ */
+  function Player(mountId,scenesByLang,dur){
+    var root=document.getElementById(mountId),idx=0,timer=null,playing=false;
+
+    root.innerHTML=
+      '<div class="ptop"><div><p class="pcount"></p><p class="ptitle"></p></div><span class="ptag"></span></div>'
+      +'<div class="pflow">'
+        +'<div class="pnode"><p class="pnodelabel n-inlabel"></p><p class="pnodeval n-in"></p></div>'
+        +'<span class="parrow">→</span>'
+        +'<div class="pnode pbox"><div class="pdots"><i></i><i></i><i></i><i></i></div><p class="pnodeval n-algo"></p></div>'
+        +'<span class="parrow">→</span>'
+        +'<div class="pnode"><p class="pnodelabel n-outlabel"></p><p class="pnodeval n-outshort"></p></div>'
+      +'</div>'
+      +'<div class="pout"><p class="poutval"></p><p class="poutmean"></p></div>'
+      +'<div class="pdetail">'
+        +'<p class="pdlabel d-techlabel"></p><p class="pdtext d-tech"></p>'
+        +'<p class="pdlabel d-fptlabel"></p><p class="pdtext d-fpt"></p>'
+      +'</div>'
+      +'<div class="pbar"><span></span></div>'
+      +'<div class="pnav"><div class="pstepdots"></div>'
+        +'<div class="pctrls">'
+          +'<button class="pseek pprev" type="button">‹</button>'
+          +'<button class="pplay" type="button"></button>'
+          +'<button class="pseek pnext" type="button">›</button>'
+        +'</div>'
+      +'</div>';
+
+    var $=function(s){return root.querySelector(s)};
+    var dotsWrap=$(".pstepdots"),bar=$(".pbar span"),playBtn=$(".pplay"),prevBtn=$(".pprev"),nextBtn=$(".pnext");
+
+    function scenes(){return scenesByLang[LANG];}
+
+    scenes().forEach(function(_,i){
+      var d=document.createElement("button");
+      d.type="button";
+      d.addEventListener("click",function(){idx=i;render();restart();});
+      dotsWrap.appendChild(d);
+    });
+
+    function playIcon(){
+      return playing
+        ? '<span class="picon picon-pause"><i></i><i></i></span><span>'+T("pause")+'</span>'
+        : '<span class="picon picon-play"></span><span>'+T("resume")+'</span>';
+    }
+
+    function render(){
+      var s=scenes()[idx];
+      $(".pcount").textContent=(LANG==="en"?"Step ":"Bước ")+(idx+1)+" / "+scenes().length;
+      $(".ptitle").textContent=s.title;
+      $(".ptag").textContent=s.tag;
+      $(".n-inlabel").textContent=T("pInput");
+      $(".n-in").textContent=s.input;
+      $(".n-algo").textContent=s.algo;
+      $(".n-outlabel").textContent=T("pOutput");
+      $(".n-outshort").textContent=s.outShort;
+      $(".poutval").textContent=s.out;
+      $(".poutmean").textContent=s.mean;
+      $(".d-techlabel").textContent=T("pMechanism");
+      $(".d-tech").textContent=s.tech;
+      $(".d-fptlabel").textContent=T("pFptUsed");
+      $(".d-fpt").textContent=s.fpt;
+      prevBtn.setAttribute("aria-label",T("prevStep"));
+      nextBtn.setAttribute("aria-label",T("nextStep"));
+      [].forEach.call(dotsWrap.children,function(d,i){
+        d.setAttribute("aria-label",(LANG==="en"?"Step ":"Bước ")+(i+1));
+        d.setAttribute("aria-current",i===idx?"true":"false");
+      });
+      playBtn.innerHTML=playIcon();
+    }
+    function restart(){
+      bar.style.transition="none";bar.style.width="0";
+      void bar.offsetWidth;
+      if(playing){bar.style.transition="width "+dur+"ms linear";bar.style.width="100%";}
+      clearTimeout(timer);
+      if(playing)timer=setTimeout(next,dur);
+    }
+    function next(){idx=(idx+1)%scenes().length;render();restart();}
+    function prev(){idx=(idx-1+scenes().length)%scenes().length;render();restart();}
+
+    playBtn.addEventListener("click",function(){
+      playing?pause():resume();
+    });
+    prevBtn.addEventListener("click",prev);
+    nextBtn.addEventListener("click",next);
+    function pause(){playing=false;playBtn.innerHTML=playIcon();clearTimeout(timer);bar.style.transition="none";}
+    function resume(){playing=true;playBtn.innerHTML=playIcon();restart();}
+
+    render();
+    return{
+      start:function(){if(!playing){playing=true;playBtn.innerHTML=playIcon();restart();}},
+      stop:function(){playing=false;clearTimeout(timer);bar.style.transition="none";bar.style.width="0";},
+      refresh:function(){render();}
+    };
+  }
+
+  /* ── 6 bước kiểm định / 6 verification steps ── */
+  var PV=Player("pl-verify",{
+    vi:[
+      {title:"Nạp hồ sơ dự án",tag:"OCR + NLP",algo:"OCR + NLP",
+       input:"47 trang hồ sơ scan + 120 ảnh vệ tinh",outShort:"Dữ liệu có cấu trúc",
+       out:"Đã số hóa toàn bộ hồ sơ, sẵn sàng đối chiếu",
+       mean:"Từ giờ AI có đủ nguyên liệu để so sánh — một bên là lời khai của dự án, một bên là bằng chứng khách quan từ vệ tinh.",
+       tech:"Công nghệ nhận diện ký tự đọc được chữ ngay cả trên bản scan mờ hay chữ viết tay. Sau đó mô hình hiểu ngôn ngữ sắp xếp các con số rời rạc thành bảng dữ liệu có cấu trúc, đồng thời hệ thống tự tải ảnh vệ tinh cùng tọa độ trải dài mười năm.",
+       fpt:"FPT AI Read — cùng công nghệ MB Bank dùng để số hóa khoảng 5.000 hồ sơ mỗi ngày. Đây là bước bắt buộc đầu tiên: nếu số hóa sai, mọi phân tích phía sau đều thừa hưởng sai số đó."},
+      {title:"Phân loại độ che phủ rừng",tag:"U-Net",algo:"U-Net",
+       input:"80.000 pixel ảnh vệ tinh",outShort:"750/800 ha là rừng",
+       out:"750 / 800 ha xác nhận là rừng thật (93,75%)",
+       mean:"50 ha còn lại có thể chưa đạt chuẩn rừng — cần kiểm tra thực địa thêm trước khi cấp tín chỉ cho toàn bộ diện tích khai báo.",
+       tech:"Chỉ số NDVI đo độ xanh tốt của thực vật được tính cho từng ô đất 10 mét, dựa trên chênh lệch ánh sáng đỏ và cận hồng ngoại phản xạ. Sau đó mô hình U-Net — một mạng nơ-ron chuyên khoanh vùng trong ảnh — học cách nhận diện đâu thực sự là rừng liền mạch chứ không chỉ từng điểm rời rạc.",
+       fpt:"FPT AI Factory cung cấp cụm GPU NVIDIA H100/H200 để tự huấn luyện mô hình. FPT không có sẵn mô hình phân loại rừng dựng sẵn — vai trò ở đây thuần túy là hạ tầng tính toán."},
+      {title:"Ước tính carbon tích lũy",tag:"Sinh trắc học",algo:"Phương trình sinh trắc",
+       input:"Chiều cao tán đo từ LiDAR",outShort:"45.200 tấn CO₂",
+       out:"45.200 tấn CO₂ — thấp hơn 8% so với khai báo",
+       mean:"Dự án tự khai 49.100 tấn, nhưng phép đo độc lập chỉ ra 45.200 tấn — số tín chỉ đề xuất phát hành cần giảm tương ứng khoảng 8%.",
+       tech:"LiDAR bắn tia laser từ vệ tinh xuống đo chiều cao tán thật tại 5 lô mẫu. Phương trình sinh trắc — công thức khoa học đã kiểm chứng — quy đổi chiều cao thành khối lượng sinh khối khô, rồi nhân 47% ra hàm lượng carbon và nhân tiếp 44/12 để ra CO₂ tương đương.",
+       fpt:"FPT AI Factory huấn luyện mô hình sinh trắc riêng cho loài tràm, vì loài này không có sẵn trong cơ sở dữ liệu quốc tế. FPT Data Suite hợp nhất dữ liệu LiDAR, đo thực địa và khí hậu vùng thành một pipeline thống nhất."},
+      {title:"Đánh giá độ chính xác",tag:"RMSE",algo:"RMSE",
+       input:"500 điểm tham chiếu độc lập",outShort:"Tin cậy 88%",
+       out:"441 / 500 điểm khớp — độ tin cậy 88%",
+       mean:"Cứ 100 lần dự đoán, mô hình đúng khoảng 88 lần trong ngưỡng cho phép — đủ tin cậy làm căn cứ, nhưng phần còn nghi ngờ vẫn cần con người xem lại.",
+       tech:"Bốn bước: chọn 500 vị trí đã có số đo GEDI của NASA làm chuẩn; lấy giá trị mô hình vừa dự đoán tại từng vị trí; tính chênh lệch, nếu trong ±10% thì tính là khớp; đếm được 441/500 tức 88%. RMSE (sai số bình phương trung bình) đo thêm mức lệch trung bình, ở đây là 4,2 tấn/ha.",
+       fpt:"FPT AI Agents chạy như một agent chuyên biệt, tự lặp qua 500 điểm, tính chênh lệch và ghi log. Cơ chế guardrails ngăn agent bịa kết quả khi thiếu dữ liệu tại một điểm, buộc nó báo cáo trung thực là không đủ dữ liệu."},
+      {title:"Mô hình rủi ro đảo ngược",tag:"Gradient boosting",algo:"Gradient boosting",
+       input:"20 năm dữ liệu khí tượng vùng",outShort:"Rủi ro cháy 38%",
+       out:"Cháy 38% · hạn hán 20% · bão 15% · sâu bệnh 10%",
+       mean:"Nếu dự án mất rừng trong tương lai, khả năng cao nhất là do cháy chứ không phải sâu bệnh hay bão — bên mua nên ưu tiên hỏi về phương án phòng cháy.",
+       tech:"Bốn bước: ghi nhận 20 năm dữ liệu cháy, bão, sâu bệnh, hạn hán kèm nhiệt độ và độ ẩm đất từng năm; mô hình gradient boosting nối nhiều cây quyết định nhỏ, mỗi cây sửa sai của cây trước, để học ra quy luật; áp vào khí hậu hiện tại của khu đất ra xác suất xảy ra (cháy 60%); nhân với mức độ nghiêm trọng ước tính (63% diện tích ảnh hưởng) ra điểm rủi ro cuối 38%.",
+       fpt:"FPT AI Factory huấn luyện mô hình dự báo trên dữ liệu khí tượng lịch sử. FPT AI Agents tổng hợp thành báo cáo có cấu trúc và trả lời được câu hỏi kiểu 'vì sao rủi ro cháy cao nhất' bằng cách truy vấn đúng dữ liệu đã tính."},
+      {title:"Tổng hợp thành một hạng",tag:"Trọng số 4 tiêu chí",algo:"Chấm điểm có trọng số",
+       input:"Toàn bộ chỉ số bước 2 đến 5",outShort:"Hạng B",
+       out:"Điểm tổng hợp → hạng B",
+       mean:"Hạng B nghĩa là dự án đủ điều kiện bán tín chỉ nhưng chưa phải loại tốt nhất — người mua nên biết rõ điểm yếu (rủi ro cháy) trước khi quyết định mua nhiều hay ít.",
+       tech:"Bốn tiêu chí không nặng bằng nhau: Hiệu quả thực tế 35%, Additionality 25%, Permanence 25%, Leakage 15%. Trọng số không gán tay mà học từ các dự án quá khứ đã biết kết quả thật — tiêu chí nào từng dự đoán vấn đề chính xác nhất thì được trọng số cao, giống cách ngân hàng chấm điểm tín dụng dựa trên dữ liệu vỡ nợ thực tế. Thang quy đổi: 85+ hạng A, 65-84 hạng B, 45-64 hạng C, dưới 45 hạng D.",
+       fpt:"FPT AI Agents là giao diện cuối — kiểm toán viên hoặc nhà đầu tư hỏi trực tiếp bằng tiếng Việt tự nhiên, agent truy vấn cơ sở dữ liệu điểm số nội bộ và trả lời có dẫn chứng, nhờ guardrails hạn chế suy diễn ngoài số liệu đã tính."}
+    ],
+    en:[
+      {title:"Load project file",tag:"OCR + NLP",algo:"OCR + NLP",
+       input:"47 pages of scanned records + 120 satellite images",outShort:"Structured data",
+       out:"Entire file digitized, ready for cross-checking",
+       mean:"The AI now has enough material to compare — the project's own claims on one side, objective satellite evidence on the other.",
+       tech:"Optical character recognition reads text even from blurry scans or handwriting. A language model then arranges the scattered numbers into structured tables, while the system pulls in satellite imagery and coordinates spanning ten years.",
+       fpt:"FPT AI Read — the same technology MB Bank uses to digitize about 5,000 records a day. This is the mandatory first step: if digitization is wrong, every downstream analysis inherits that error."},
+      {title:"Classify forest cover",tag:"U-Net",algo:"U-Net",
+       input:"80,000 satellite image pixels",outShort:"750/800 ha is forest",
+       out:"750 / 800 ha confirmed as real forest (93.75%)",
+       mean:"The remaining 50 ha may not meet the forest standard — it needs further ground checks before credits are issued for the whole declared area.",
+       tech:"An NDVI vegetation-greenness index is calculated for every 10-meter cell, based on the difference between reflected red and near-infrared light. A U-Net model — a neural network built for image segmentation — then learns to identify what is actually continuous forest rather than scattered points.",
+       fpt:"FPT AI Factory supplies the NVIDIA H100/H200 GPU cluster to train the model from scratch. FPT has no pre-built forest-classification model — its role here is purely computing infrastructure."},
+      {title:"Estimate accumulated carbon",tag:"Biometric equation",algo:"Biometric equation",
+       input:"Canopy height measured by LiDAR",outShort:"45,200 t CO₂",
+       out:"45,200 t CO₂ — 8% lower than declared",
+       mean:"The project self-declared 49,100 tons, but the independent measurement shows 45,200 tons — the proposed credit issuance should be cut by roughly the same 8%.",
+       tech:"LiDAR fires laser pulses from satellite to measure real canopy height across 5 sample plots. A validated biometric equation converts height into dry biomass mass, then multiplies by 47% for carbon content and by 44/12 for CO₂ equivalent.",
+       fpt:"FPT AI Factory trains a biometric model specific to Melaleuca, since the species isn't in international databases. FPT Data Suite merges LiDAR, field measurements, and regional climate data into one unified pipeline."},
+      {title:"Assess accuracy",tag:"RMSE",algo:"RMSE",
+       input:"500 independent reference points",outShort:"88% confidence",
+       out:"441 / 500 points match — 88% confidence",
+       mean:"Out of every 100 predictions, the model gets about 88 right within the allowed margin — reliable enough as evidence, but the remaining doubt still needs human review.",
+       tech:"Four steps: pick 500 locations with existing NASA GEDI measurements as ground truth; take the model's prediction at each location; compute the difference, counting a match within ±10%; tally 441/500, i.e. 88%. RMSE (root mean square error) measures the average deviation, here 4.2 t/ha.",
+       fpt:"FPT AI Agents runs as a dedicated agent, iterating through all 500 points, computing differences and logging them. Guardrails stop the agent from fabricating a result when data is missing at a point, forcing it to honestly report insufficient data."},
+      {title:"Reversal risk model",tag:"Gradient boosting",algo:"Gradient boosting",
+       input:"20 years of regional weather data",outShort:"38% fire risk",
+       out:"Fire 38% · drought 20% · storm 15% · pests 10%",
+       mean:"If the project loses forest cover in the future, fire is the most likely cause — not pests or storms — so buyers should prioritize asking about fire-prevention plans.",
+       tech:"Four steps: log 20 years of fire, storm, pest, and drought data along with yearly temperature and soil moisture; a gradient-boosting model chains many small decision trees, each correcting the previous one's errors, to learn the pattern; apply it to the site's current climate to get a probability (fire 60%); multiply by estimated severity (63% of area affected) for a final risk score of 38%.",
+       fpt:"FPT AI Factory trains the forecasting model on historical weather data. FPT AI Agents compiles it into a structured report and can answer questions like 'why is fire the top risk' by querying the exact data already computed."},
+      {title:"Combine into a single grade",tag:"4-criteria weighting",algo:"Weighted scoring",
+       input:"All indicators from steps 2–5",outShort:"Grade B",
+       out:"Combined score → grade B",
+       mean:"Grade B means the project is eligible to sell credits but isn't top-tier — buyers should know its weak point (fire risk) before deciding how much to buy.",
+       tech:"The four criteria aren't weighted equally: Actual performance 35%, Additionality 25%, Permanence 25%, Leakage 15%. The weights aren't hand-picked — they're learned from past projects with known real outcomes, so whichever criterion best predicted real problems gets a higher weight, similar to how banks build credit scores from actual default data. Scale: 85+ grade A, 65–84 grade B, 45–64 grade C, under 45 grade D.",
+       fpt:"FPT AI Agents is the final interface — an auditor or investor asks directly in natural language, the agent queries the internal scoring database and answers with evidence, with guardrails limiting inference beyond the computed figures."}
+    ]
+  },20000);
+
+  /* ── 5 bước tư vấn / 5 advisory steps ── */
+  var PA=Player("pl-advise",{
+    vi:[
+      {title:"Kiểm định — mở rộng phạm vi",tag:"OCR + NLP",algo:"OCR + NLP",
+       input:"Hồ sơ PCCC + nhật ký bảo trì",outShort:"Hiện trạng đã số hóa",
+       out:"Đã số hóa hồ sơ phòng cháy và nhật ký băng cản lửa",
+       mean:"Không chỉ đọc hồ sơ carbon như trước — AI mở rộng sang hồ sơ kỹ thuật hiện có của cơ sở, làm nền cho bước chẩn đoán tiếp theo.",
+       tech:"Cùng kỹ thuật đọc văn bản ở bước kiểm định, nhưng mở rộng phạm vi sang báo cáo phòng cháy chữa cháy, nhật ký bảo trì băng cản lửa và bản đồ hệ thống quan trắc hiện có — tương tự cách mở rộng đọc hồ sơ kiểm toán năng lượng cho cơ sở công nghiệp thường.",
+       fpt:"FPT AI Read — số hóa hồ sơ mở rộng ngoài phạm vi hồ sơ carbon. Xanh Long An JSC cũng xác thực pháp nhân qua FPT AI eKYC khi đăng ký chương trình tư vấn."},
+      {title:"Chẩn đoán khoảng cách công nghệ",tag:"So khớp tri thức",algo:"So khớp tri thức",
+       input:"Baseline đo được: rủi ro cháy 38%",outShort:"Thiếu 75% băng cản lửa",
+       out:"Băng cản lửa mỏng hơn chuẩn khuyến nghị 75%",
+       mean:"AI không nói chung chung 'rủi ro cháy cao' — nó chỉ ra chính xác cơ sở đang thiếu công nghệ gì so với chuẩn ngành, dựa trên baseline đo thật chứ không phải tự khai.",
+       tech:"Lấy con số rủi ro đo được ở bước kiểm định, đối chiếu với chuẩn thực hành tốt nhất ngành lâm nghiệp đã số hóa sẵn: mật độ băng cản lửa, độ phủ cảm biến cháy sớm, mật độ hồ trữ nước. Kết quả ra khoảng cách cụ thể theo từng hạng mục — tương tự cách so phát thải công nghiệp với chuẩn QCVN và công nghệ BAT.",
+       fpt:"FPT AI Knowledge Explore — hợp nhất chuẩn phòng cháy rừng, hướng dẫn quản lý rủi ro permanence và dữ liệu thực hành tốt nhất thành một cơ sở tri thức tra cứu qua hội thoại, dùng AI tạo sinh kết hợp cơ chế chống ảo giác."},
+      {title:"Tư vấn lộ trình chuyển đổi",tag:"AI tạo sinh",algo:"AI tạo sinh có kiểm chứng",
+       input:"Khoảng cách đã chẩn đoán",outShort:"3 đề xuất có giá",
+       out:"3 giải pháp — dự kiến giảm rủi ro cháy còn 18%",
+       mean:"Đây là tư vấn hành động cụ thể, không chỉ thông tin thị trường — chủ dự án biết chính xác phải làm gì, tốn bao nhiêu, giảm được bao nhiêu rủi ro trước khi bỏ tiền.",
+       tech:"AI truy xuất các giải pháp phòng cháy gắn với đúng loại khoảng cách vừa tìm ra, lọc lại theo đặc thù khu đất (800 ha, đất than bùn, rừng tràm), tra mức giảm rủi ro của từng giải pháp trong các trường hợp tương tự, gắn chi phí thực tế, rồi xếp hạng theo mức giảm rủi ro trên mỗi đồng vốn — cuối cùng viết thành lộ trình dễ hiểu, mọi con số đều truy được về nguồn.",
+       fpt:"FPT AI Agents truy vấn cơ sở tri thức và dùng năng lực tạo sinh để soạn báo cáo lộ trình riêng cho từng dự án. Nếu một con số không truy được về dữ liệu thật, agent gắn cờ để con người kiểm tra thay vì tự bịa."},
+      {title:"Ưu tiên theo bản đồ điểm nóng",tag:"Xếp hạng không gian",algo:"Xếp hạng không gian",
+       input:"Bản đồ rủi ro 5 lô đất",outShort:"Lô 2 và Lô 4 ưu tiên",
+       out:"Lô 2 và Lô 4 là điểm nóng — làm trước",
+       mean:"Thay vì đầu tư dàn trải cả 800 ha cùng lúc, chủ dự án biết nên bắt đầu từ đâu để tối đa hóa hiệu quả trên mỗi đồng vốn.",
+       tech:"Tái sử dụng chính dữ liệu không gian từ mô hình rủi ro — đất than bùn khô, khoảng cách tới khu dân cư — để xếp hạng mức ưu tiên từng lô trong 800 ha. Cùng nguyên lý với việc xếp hạng cơ sở công nghiệp nào cần tiếp cận trước theo bản đồ điểm nóng ô nhiễm thành phố, nhưng áp ở quy mô nội bộ dự án.",
+       fpt:"FPT AI Agents tổng hợp bản đồ ưu tiên từ dữ liệu không gian đã tính ở bước mô hình rủi ro, trình bày trực quan qua giao diện hội thoại."},
+      {title:"Đo lại sau chuyển đổi",tag:"Chạy lại mô hình",algo:"Chạy lại mô hình",
+       input:"Biện pháp đã triển khai",outShort:"Permanence C → B",
+       out:"Rủi ro cháy còn 18% — Permanence tăng từ C lên B",
+       mean:"Vòng lặp khép kín: tư vấn không nói suông mà được chính hệ thống kiểm chứng lại — biến báo cáo xếp hạng từ ảnh chụp một lần thành công cụ theo dõi tiến bộ liên tục.",
+       tech:"Sau khi chủ dự án triển khai xong, hệ thống quay lại đúng module kiểm định và module rủi ro đảo ngược để đo lại — không phải mô hình mới, mà khép vòng với chính các module đã dùng ban đầu, nên kết quả so sánh được trực tiếp với lần đo trước.",
+       fpt:"FPT AI Read số hóa hồ sơ nghiệm thu công trình mới; FPT AI Factory chạy lại mô hình gradient boosting rủi ro với dữ liệu vừa cập nhật."}
+    ],
+    en:[
+      {title:"Verification — extended scope",tag:"OCR + NLP",algo:"OCR + NLP",
+       input:"Fire-safety records + maintenance logs",outShort:"Current state digitized",
+       out:"Fire-prevention records and firebreak maintenance logs digitized",
+       mean:"Not just reading carbon records like before — the AI now extends into the facility's existing technical records, laying the groundwork for the next diagnostic step.",
+       tech:"Same text-reading technique as the verification stage, but extended to fire-prevention reports, firebreak maintenance logs, and maps of existing monitoring systems — similar to extending an energy-audit reading pipeline to a typical industrial facility.",
+       fpt:"FPT AI Read — digitizes records beyond the carbon file's original scope. Xanh Long An JSC also verified its legal entity via FPT AI eKYC when enrolling in the advisory program."},
+      {title:"Diagnose the technology gap",tag:"Knowledge matching",algo:"Knowledge matching",
+       input:"Measured baseline: 38% fire risk",outShort:"Firebreaks 75% below standard",
+       out:"Firebreaks are thinner than the recommended standard by 75%",
+       mean:"The AI doesn't just say 'fire risk is high' in general — it pinpoints exactly what technology the facility lacks compared to industry standards, based on a measured baseline rather than self-declared claims.",
+       tech:"Takes the measured risk figure from the verification stage and compares it against a digitized forestry best-practice standard: firebreak density, early-fire-sensor coverage, water-reservoir density. The result is a specific gap per category — similar to comparing industrial emissions against QCVN standards and BAT technology.",
+       fpt:"FPT AI Knowledge Explore — merges forest-fire prevention standards, permanence risk-management guidance, and best-practice data into one knowledge base searchable through conversation, using generative AI with anti-hallucination safeguards."},
+      {title:"Advise a transition roadmap",tag:"Generative AI",algo:"Verified generative AI",
+       input:"Diagnosed gap",outShort:"3 priced proposals",
+       out:"3 solutions — projected to cut fire risk to 18%",
+       mean:"This is concrete action advice, not just market information — the project owner knows exactly what to do, how much it costs, and how much risk it removes before spending any money.",
+       tech:"The AI retrieves fire-prevention solutions matched to the exact gap type just found, filters them by the site's specifics (800 ha, peat soil, Melaleuca forest), looks up each solution's risk reduction in comparable cases, attaches real costs, then ranks them by risk reduction per dollar of capital — finally writing it up as an easy-to-follow roadmap where every figure traces back to its source.",
+       fpt:"FPT AI Agents queries the knowledge base and uses generative capability to draft a roadmap report tailored to each project. If a figure can't be traced to real data, the agent flags it for human review instead of making it up."},
+      {title:"Prioritize by hotspot map",tag:"Spatial ranking",algo:"Spatial ranking",
+       input:"Risk map across 5 plots",outShort:"Plots 2 and 4 are priority",
+       out:"Plot 2 and Plot 4 are hotspots — address first",
+       mean:"Instead of spreading investment thinly across all 800 ha at once, the project owner knows exactly where to start for the best return per dollar.",
+       tech:"Reuses the same spatial data from the risk model — dry peat soil, distance to settlements — to rank priority across each plot in the 800 ha. Same principle as ranking which industrial facilities need attention first on a city pollution hotspot map, but applied at the project's internal scale.",
+       fpt:"FPT AI Agents compiles the priority map from spatial data already computed in the risk-model step, presented visually through the conversational interface."},
+      {title:"Re-measure after transition",tag:"Model re-run",algo:"Model re-run",
+       input:"Measures implemented",outShort:"Permanence C → B",
+       out:"Fire risk down to 18% — Permanence rises from C to B",
+       mean:"A closed loop: the advisory isn't just talk — the same system verifies it afterward, turning the rating report from a one-time snapshot into an ongoing progress tracker.",
+       tech:"Once the project owner finishes implementation, the system runs the same verification and reversal-risk modules again to re-measure — not a new model, but a closed loop with the exact modules used originally, so the comparison is directly apples-to-apples with the prior measurement.",
+       fpt:"FPT AI Read digitizes the new completion records; FPT AI Factory re-runs the gradient-boosting risk model with the freshly updated data."}
+    ]
+  },20000);
+
+  /* ══════════ LANGUAGE SWITCH ══════════ */
+  function applyLang(){
+    document.documentElement.lang=LANG;
+    [].forEach.call(document.querySelectorAll("[data-i18n]"),function(el){
+      var k=el.getAttribute("data-i18n");
+      if(STR[LANG][k]!==undefined)el.textContent=STR[LANG][k];
+    });
+    [].forEach.call(document.querySelectorAll(".langtoggle button"),function(b){
+      b.setAttribute("aria-pressed",b.dataset.lang===LANG?"true":"false");
+    });
+    if(!running)document.getElementById("run").textContent=T("runBtn");
+    updaters.forEach(function(u){u();});
+    if(!running)paintPipeline(compute(),0);
+    if(outEl.classList.contains("show"))paintReport(compute());
+    PV.refresh();
+    PA.refresh();
+  }
+
+  document.querySelector(".langtoggle").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-lang]");if(!b)return;
+    if(b.dataset.lang===LANG)return;
+    LANG=b.dataset.lang;
+    applyLang();
+  });
+
+  applyLang();
+})();
+</script>
+</body>
+</html>
